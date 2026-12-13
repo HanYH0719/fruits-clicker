@@ -1117,6 +1117,13 @@ const FRUIT_DEFS = [
     { key:'coconut',    icon:'./Coconut.PNG',      file:'./Coconut.glb',    name:'코코넛',   clickVal:3000,  color:'#8B6914', buyPrice:800000,  ms:1.0 },
     { key:'kiwi',       icon:'./Kiwi.PNG',         file:'./Kiwi.glb',       name:'키위',     clickVal:7000,  color:'#8DB600', buyPrice:2000000, ms:1.0 },
     { key:'strawberry', icon:'./Strawberry.PNG',   file:'./Strawberry.glb', name:'딸기',     clickVal:16000, color:'#FC5A8D', buyPrice:5000000, ms:1.0 },
+    // 신규 6종 임시 밸런스. clickVal은 배율 적용 전 점수, buyPrice는 상점 가격.
+    { key:'mango',       icon:'./Mango.png',       file:'./Mango.glb',       name:'망고',     clickVal:35_000,    color:'#FF9D16', buyPrice:12_000_000,    ms:1.0, pressLike:'kiwi' },
+    { key:'mangosteen',  icon:'./Mangosteen.png',  file:'./Mangosteen.glb',  name:'망고스틴', clickVal:80_000,    color:'#913F99', buyPrice:30_000_000,    ms:1.0, pressLike:'coconut' },
+    { key:'dragonfruit', icon:'./DragonFruit.png', file:'./DragonFruit.glb', name:'용과',     clickVal:180_000,   color:'#E42470', buyPrice:75_000_000,    ms:1.0, pressLike:'orange' },
+    { key:'muskmelon',   icon:'./Muskmelon.png',   file:'./Muskmelon.glb',   name:'멜론',     clickVal:400_000,   color:'#87B835', buyPrice:180_000_000,   ms:1.0, pressLike:'apple' },
+    { key:'pomegranate', icon:'./Pomegranate.png', file:'./Pomegranate.glb', name:'석류',     clickVal:900_000,   color:'#D92941', buyPrice:450_000_000,   ms:1.0, pressLike:'cherry' },
+    { key:'peach',       icon:'./Peach.png',       file:'./Peach.glb',       name:'복숭아',   clickVal:2_000_000, color:'#FF7C85', buyPrice:1_000_000_000, ms:1.0, pressLike:'strawberry' },
 ];
 
 // ★ _fromBox 플래그 포함해서 판매가 계산
@@ -1864,7 +1871,7 @@ function buildFruitShopUI(){
     const grid=document.getElementById('fruit-shop-grid');grid.innerHTML='';
     for(const fd of FRUIT_DEFS){
         const isFree=fd.buyPrice===0,card=document.createElement('div');card.className='shop-item';card.id=`fsi-${fd.key}`;
-        card.innerHTML=`<div class="shop-item-art"><img src="${fd.icon}" alt="${fd.name}"></div><div class="shop-item-info"><div class="shop-item-name" style="font-weight:700;">${fd.name}</div><div class="shop-item-clickval">클릭 +${fd.clickVal}</div></div><button class="shop-buy-btn${isFree?' free':''}" id="fsb-${fd.key}">${isFree?'무료 획득':fmtN(fd.buyPrice)}</button>`;
+        card.innerHTML=`<div class="shop-item-art"><img src="${fd.icon}" alt="${fd.name}"></div><div class="shop-item-info"><div class="shop-item-name" style="font-weight:700;">${fd.name}</div><div class="shop-item-clickval">클릭 +${fmtN(fd.clickVal)}</div></div><button class="shop-buy-btn${isFree?' free':''}" id="fsb-${fd.key}">${isFree?'무료 획득':fmtN(fd.buyPrice)}</button>`;
         card.querySelector('button').addEventListener('click', () => buyFruit(fd));
         appendShopCard(grid, card);
         if (tossPlatform?.rewardedAds && !isFree) {
@@ -3739,6 +3746,13 @@ const FRUIT_DENT_PROFILES = {
     kiwi:       { radius: 0.50, depth: 0.138, bareDepth: 0.132, recoveryMs: 445, peakHoldMs: 111 },
     strawberry: { radius: 0.55, depth: 0.164, recoveryMs: 490, peakHoldMs: 118 },
 };
+// 같은 식감의 과일은 눌림, 표면 복원, 탭 소리를 함께 사용한다.
+for (const { key, pressLike } of FRUIT_DEFS) {
+    if (!pressLike) continue;
+    FRUIT_PRESS_PROFILES[key] = FRUIT_PRESS_PROFILES[pressLike];
+    FRUIT_DENT_PROFILES[key] = FRUIT_DENT_PROFILES[pressLike];
+    if (_freshTapFruitKeys.has(pressLike)) _freshTapFruitKeys.add(key);
+}
 const fruitDentGeometryTemplates = new WeakMap();
 const fruitDentSurfaces = new WeakMap();
 const activeFruitDentSurfaces = new Set();
